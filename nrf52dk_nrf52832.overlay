@@ -1,0 +1,49 @@
+/* nrf52dk_nrf52832.overlay - MBN52832 실제 핀맵 적용 */
+
+&pinctrl {
+    spi1_default: spi1_default {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 0, 2)>,
+                    <NRF_PSEL(SPIM_MOSI, 0, 3)>,
+                    <NRF_PSEL(SPIM_MISO, 0, 4)>;
+        };
+    };
+
+    spi1_sleep: spi1_sleep {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 0, 2)>,
+                    <NRF_PSEL(SPIM_MOSI, 0, 3)>,
+                    <NRF_PSEL(SPIM_MISO, 0, 4)>;
+            low-power-enable;
+        };
+    };
+};
+
+&spi1 {
+    compatible = "nordic,nrf-spim";
+    status = "okay";
+    pinctrl-0 = <&spi1_default>;
+    pinctrl-1 = <&spi1_sleep>;
+    pinctrl-names = "default", "sleep";
+    cs-gpios = <&gpio0 5 GPIO_ACTIVE_LOW>; /* P0.05를 CSB로 사용 */
+
+    max86141: max86141@0 {
+        compatible = "vnd,spi-device";
+        reg = <0>;
+        spi-max-frequency = <4000000>;
+    };
+};
+
+/ {
+    aliases {
+        ppg-int = &max86141_int;
+    };
+
+    gpio_keys {
+        compatible = "gpio-keys";
+        max86141_int: max86141_int {
+            gpios = <&gpio0 29 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>; /* P0.29를 INT로 사용 */
+            label = "MAX86141 INT Pin";
+        };
+    };
+};

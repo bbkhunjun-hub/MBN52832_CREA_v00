@@ -1,0 +1,28 @@
+# NCS / Zephyr Build Outputs (필수 제외)
+build/
+_build/
+CMakeLists.txt.user
+CMakeCache.txt
+CMakeFiles/
+
+# VS Code IDE Cache & User Settings
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/
+
+# OS Auto-generated Files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Toolchain Temp Files
+*.obj
+*.o
+*.elf
+*.hex
+*.bin
+*.map
+*.d
