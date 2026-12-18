@@ -1,22 +1,27 @@
-/* nrf52dk_nrf52832.overlay - MBN52832 실제 핀맵 적용 */
+/* nrf52dk_nrf52832.overlay - MBN52832DK Breakaway Module (JP3) 핀맵 */
 
 &pinctrl {
     spi1_default: spi1_default {
         group1 {
-            psels = <NRF_PSEL(SPIM_SCK, 0, 2)>,
-                    <NRF_PSEL(SPIM_MOSI, 0, 3)>,
-                    <NRF_PSEL(SPIM_MISO, 0, 4)>;
+            psels = <NRF_PSEL(SPIM_SCK,  0, 2)>, /* JP3 Pin 1: P0.02 */
+                    <NRF_PSEL(SPIM_MOSI, 0, 3)>, /* JP3 Pin 2: P0.03 */
+                    <NRF_PSEL(SPIM_MISO, 0, 4)>; /* JP3 Pin 3: P0.04 */
         };
     };
 
     spi1_sleep: spi1_sleep {
         group1 {
-            psels = <NRF_PSEL(SPIM_SCK, 0, 2)>,
+            psels = <NRF_PSEL(SPIM_SCK,  0, 2)>,
                     <NRF_PSEL(SPIM_MOSI, 0, 3)>,
                     <NRF_PSEL(SPIM_MISO, 0, 4)>;
             low-power-enable;
         };
     };
+};
+
+/* P0.15(JP3 Pin 6)를 SPI CSB로 쓰기 위해 nrf52dk 기본 button2 비활성화 */
+&button2 {
+    status = "disabled";
 };
 
 &spi1 {
@@ -25,12 +30,12 @@
     pinctrl-0 = <&spi1_default>;
     pinctrl-1 = <&spi1_sleep>;
     pinctrl-names = "default", "sleep";
-    cs-gpios = <&gpio0 5 GPIO_ACTIVE_LOW>; /* P0.05를 CSB로 사용 */
+    cs-gpios = <&gpio0 15 GPIO_ACTIVE_LOW>; /* JP3 Pin 6: P0.15 */
 
     max86141: max86141@0 {
         compatible = "vnd,spi-device";
         reg = <0>;
-        spi-max-frequency = <4000000>;
+        spi-max-frequency = <1000000>; /* 1차 점퍼선 테스트용 1MHz (검증 후 4000000) */
     };
 };
 
@@ -39,10 +44,10 @@
         ppg-int = &max86141_int;
     };
 
-    gpio_keys {
+    ppg_pins {
         compatible = "gpio-keys";
         max86141_int: max86141_int {
-            gpios = <&gpio0 29 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>; /* P0.29를 INT로 사용 */
+            gpios = <&gpio0 29 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>; /* JP3 Pin 9: P0.29 */
             label = "MAX86141 INT Pin";
         };
     };
